@@ -61,6 +61,7 @@ function normalize(raw) {
 
 module.exports = function mountSlip(app, requireLogin) {
   const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+  const ownTransfer = require('./owntransfer')(sb);
   const raw = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '8mb' });
 
   const apiAuth = (req, res, next) => {
@@ -94,7 +95,17 @@ module.exports = function mountSlip(app, requireLogin) {
         duplicate = !!(data && data.length);
       }
       console.log('slip read ok type=' + slip.type + ' dup=' + duplicate);
-      res.json({ ok: true, slip, duplicate });
+      let own = null;
+      try {
+        const f = await ownTransfer.find(Object.assign({}, slip, { datetime: slip.date + ' ' + slip.time }));
+        if (f) {
+          const lb = (w) => String(w.nickname || (w.bank + ' ' + w.account_no)).slice(0, 30);
+          const { data: dd } = await sb.from('transfers').select('id').eq('from_wallet', f.from.id).eq('to_wallet', f.to.id)
+            .eq('amount', slip.amount).eq('transfer_datetime', slip.date + 'T' + slip.time + ':00').limit(1);
+          own = { from: { id: f.from.id, label: lb(f.from) }, to: { id: f.to.id, label: lb(f.to) }, duplicate: !!(dd && dd.length) };
+        }
+      } catch (e) { console.error('own transfer check:', e.message); }
+      res.json({ ok: true, slip, duplicate, own });
     } catch (e) {
       console.error('slip read error:', e.message);
       res.status(502).json({ error: 'read failed' });

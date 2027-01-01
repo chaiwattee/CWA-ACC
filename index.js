@@ -11,6 +11,7 @@ const config = {
 };
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+const ownTransfer = require('./owntransfer')(supabase);
 
 const app = express();
 const client = new line.messagingApi.MessagingApiClient({
@@ -474,6 +475,7 @@ app.post('/webhook', line.middleware(config), async (req, res) => {
   for (const event of events) {
     if (event.type === 'postback') {
       const params = new URLSearchParams(event.postback.data);
+      if (await ownTransfer.handle(params, event, client, buildCategoryQuickReply)) continue;
 
       if (params.get('action') === 'drill') {
         try {
@@ -629,6 +631,11 @@ app.post('/webhook', line.middleware(config), async (req, res) => {
         const slip = await readSlip(imageBuffer);
         slip.account_no = normalizeAccountNo(slip.account_no);
         console.log('อ่านได้:', slip);
+        const own = await ownTransfer.find(slip);
+        if (own) {
+          await client.replyMessage({ replyToken: event.replyToken, messages: [ownTransfer.prompt(slip, own)] });
+          continue;
+        }
 
         const typeLabel = slip.type === 'income' ? 'รับ' : 'จ่าย';
         await client.replyMessage({

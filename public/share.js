@@ -78,11 +78,48 @@
     });
   }
 
+    function askOwn(d, preview, done) {
+    while (bx.firstChild) bx.removeChild(bx.firstChild);
+    const s = d.slip, o = d.own;
+    const form = { type: s.type, amount: s.amount, counterparty: s.counterparty, date: s.date, time: s.time, bank: s.bank, account_no: s.account_no };
+    bx.appendChild(el('div', '', o.duplicate ? 'รายการโอนนี้บันทึกไว้แล้ว' : 'สลิปนี้ดูเหมือนโอนระหว่างบัญชีของคุณ'));
+    bx.appendChild(el('div', '', o.from.label + ' → ' + o.to.label + ' · ' + s.amount + ' บาท'));
+    const msg = el('div', '', '');
+    const row = el('div', 'row');
+    const no = el('button', '', o.duplicate ? 'ปิด' : 'ไม่ใช่ กรอกรายการ');
+    no.addEventListener('click', () => {
+      hide();
+      if (o.duplicate) { URL.revokeObjectURL(preview); done(); return; }
+      window.__openAdd(form, { preview, duplicate: d.duplicate, onDone: done });
+    });
+    row.appendChild(no);
+    if (!o.duplicate) {
+      const yes = el('button', 'ok', 'บันทึกเป็นโอน');
+      yes.addEventListener('click', () => {
+        yes.disabled = true; no.disabled = true; msg.textContent = 'กำลังบันทึก…';
+        fetch('/api/transfers/save', {
+          method: 'POST', credentials: 'same-origin', cache: 'no-store',
+          headers: { 'X-Requested-With': 'fetch', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: o.from.id, to: o.to.id, amount: s.amount, datetime: s.date + 'T' + s.time, note: 'จากสลิป' }),
+        }).then((r) => {
+          if (!r.ok) throw new Error('http ' + r.status);
+          msg.textContent = 'บันทึกการโอนแล้ว ✓';
+          URL.revokeObjectURL(preview);
+          setTimeout(() => { hide(); done(); setTimeout(() => location.reload(), 300); }, 700);
+        }).catch(() => { msg.textContent = 'บันทึกไม่สำเร็จ ลองใหม่'; yes.disabled = false; no.disabled = false; });
+      });
+      row.appendChild(yes);
+    }
+    bx.appendChild(msg);
+    bx.appendChild(row);
+  }
+
   function handleOne(raw, done) {
     busy('กำลังอ่านสลิป…');
     shrink(raw).then((blob) => {
       const preview = URL.createObjectURL(blob);
       readSlip(blob).then((d) => {
+        if (d.own) { askOwn(d, preview, done); return; }
         hide();
         window.__openAdd({
           type: d.slip.type, amount: d.slip.amount, counterparty: d.slip.counterparty,
