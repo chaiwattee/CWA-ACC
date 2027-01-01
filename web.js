@@ -115,6 +115,7 @@ require('./txrecur')(app, requireLogin);
 require('./txowed')(app, requireLogin);
 require('./txsummary')(app, requireLogin);
 require('./txvoice')(app, requireLogin);
+require('./txtheme')(app);
 app.get('/share.js', requireLogin, (req, res) => { res.set('Cache-Control', 'no-store'); res.set('X-Content-Type-Options', 'nosniff'); res.type('application/javascript'); res.sendFile(require('path').join(__dirname, 'public', 'share.js')); });
 require('./pages')(app, requireLogin);
 app.get('/', requireLogin, (req, res) => {

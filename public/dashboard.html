@@ -53,6 +53,7 @@ h2{font-size:.95rem;margin:20px 4px 10px;font-weight:600;color:var(--mut)}
 .msg{padding:14px;text-align:center;color:var(--mut)}
 .warn{background:#3b2a12;color:#fbbf6a;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:.85rem}
 </style>
+<link rel="stylesheet" href="/theme.css"><script src="/theme.js"></script>
 </head>
 <body>
 <header>
@@ -182,7 +183,9 @@ h2{font-size:.95rem;margin:20px 4px 10px;font-weight:600;color:var(--mut)}
       d.byAccount.forEach((a) => {
         const row = el('div', 'acc');
         const left = el('div');
-        left.appendChild(el('div', 'name', a.bank));
+        const nm = el('div', 'name', a.bank);
+        if (window.__bankDot) nm.insertBefore(window.__bankDot(a.bank), nm.firstChild);
+        left.appendChild(nm);
         left.appendChild(el('div', 'sub', 'บัญชี ' + a.account));
         const right = el('div', 'nums');
         right.appendChild(el('div', 'pos', 'รับ ' + fmt(a.income)));

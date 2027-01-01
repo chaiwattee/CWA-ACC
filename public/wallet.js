@@ -32,7 +32,9 @@
   function walletRow(w) {
     const r = el('div', 'bg-row');
     const top = el('div', 'bg-top');
-    top.appendChild(el('span', '', w.label));
+    const nmEl = el('span', '', w.label);
+    if (window.__bankDot && w.bank) nmEl.insertBefore(window.__bankDot(w.bank), nmEl.firstChild);
+    top.appendChild(nmEl);
     const credit = w.kind === 'credit';
     const amt = el('span', '', credit ? 'ค้าง ฿' + fmt(w.owed) : '฿' + fmt(w.balance));
     if (!credit && w.balance < 0) amt.style.color = 'var(--r)';
@@ -232,7 +234,11 @@
         box.appendChild(el('div', 'bg-h', 'บัญชีที่พบจากสลิป (ยังไม่ได้ตั้งค่า)'));
         D.unconfigured.forEach((u) => {
           const r = el('div', 'bg-row');
-          r.appendChild(el('div', 'bg-top', u.bank + ' · ' + u.account));
+          const tp = el('div', 'bg-top');
+          const tn = el('span', '', u.bank + ' · ' + u.account);
+          if (window.__bankDot) tn.insertBefore(window.__bankDot(u.bank), tn.firstChild);
+          tp.appendChild(tn);
+          r.appendChild(tp);
           r.appendChild(el('div', 'bg-sub', u.count + ' รายการ'));
           r.appendChild(actions([btn('ตั้งค่า', () => startForm('bank', { bank: u.bank, account: u.account }))]));
           box.appendChild(r);
