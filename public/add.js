@@ -170,7 +170,7 @@
     }
     function fillSel() {
       clear(sel);
-      accounts.forEach((a, i) => { const o = el('option', '', a.bank + ' · ' + a.account); o.value = String(i); sel.appendChild(o); });
+      accounts.forEach((a, i) => { const o = el('option', '', (a.label || (a.bank + ' · ' + a.account))); o.value = String(i); sel.appendChild(o); });
       const o = el('option', '', 'ระบุเอง (เช่น เงินสด)');
       o.value = 'own';
       sel.appendChild(o);
