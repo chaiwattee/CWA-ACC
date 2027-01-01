@@ -101,6 +101,7 @@
     }).catch(() => { catsLoaded = false; });
   }
   function closeEm() { em.classList.remove('on'); clear(pn); }
+  window.__closers = window.__closers || {}; window.__closers.em = closeEm;
 
   function field(label, input) {
     const w = el('div');

@@ -81,6 +81,7 @@
   }
   let curOpts = null;
   function closeAm() { am.classList.remove('on'); clear(pn); document.body.style.overflow = ''; }
+  window.__closers = window.__closers || {}; window.__closers.am = closeAm;
   // ปิดฟอร์ม + คืนหน่วยความจำรูปตัวอย่าง + เรียก onDone (ใช้กับคิวสลิปที่แชร์เข้ามาหลายรูป)
   function finish() {
     closeAm();
