@@ -19,8 +19,8 @@ function weekRange() {
   const mon = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - dow));
   const startMs = mon.getTime() - BKK;
   return {
-    start: new Date(startMs).toISOString(),
-    end: new Date(startMs + 7 * DAY).toISOString(),
+    start: mon.toISOString().slice(0, 10) + 'T00:00:00',
+    end: new Date(mon.getTime() + 7 * DAY).toISOString().slice(0, 10) + 'T00:00:00',
     startDate: mon.toISOString().slice(0, 10),
     lastDate: new Date(mon.getTime() + 6 * DAY).toISOString().slice(0, 10),
   };
